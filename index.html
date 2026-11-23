@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   
-  <title>藥局點藥系統 (Phase 2.2 企業安全版)</title>
+  <title>藥局點藥系統 (Phase 2.4 企業安全版)</title>
   
   <meta name="description" content="專為醫院藥局設計的即時點藥與調劑矩陣系統。">
   <meta property="og:title" content="藥局點藥系統">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#2e7d32">
   
-<!-- Firebase Modular SDK + Phase 2.4 App Check (Fraud Defense) -->
+  <!-- Firebase Modular SDK + Phase 2.4 App Check (Fraud Defense) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
@@ -55,7 +55,7 @@
       };
     }
 
-    // 相容橋接層：讓下方現有程式碼無需改寫即可正常運作
+    // 相容橋接層
     window.firebase = {
       apps: [app],
       initializeApp: () => app,
@@ -100,7 +100,7 @@
     .login-box p { font-size: 14px; color: #64748b; margin-bottom: 16px; font-weight: bold;}
     
     .login-input {
-      width: 100%; font-size: 24px; text-align: center; letter-spacing: 4px; padding: 12px; font-weight: bold;
+      width: 100%; font-size: 22px; text-align: center; letter-spacing: 3px; padding: 12px; font-weight: bold;
       border: 2px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; outline: none; transition: border-color 0.2s; box-sizing: border-box;
     }
     .login-input:focus { border-color: var(--primary-green); }
@@ -123,7 +123,7 @@
       padding: 4px; letter-spacing: 1px; z-index: 101; position: relative;
     }
 
-    .nav-bar { position: sticky; top: 0; z-index: 100; background: var(--paper-bg); border-bottom: 2px solid var(--border-color); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); gap: 8px;}
+    .nav-bar { position: sticky; top: 0; z-index: 100; background: var(--paper-bg); border-bottom: 2px solid var(--border-color); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); gap: 6px; flex-wrap: wrap; }
     .nav-left { display: flex; align-items: center; gap: 6px; }
     .app-title { font-size: 16px; font-weight: 900; color: var(--primary-green); display: none; }
     .station-select { font-size: 14px; font-weight: bold; padding: 4px 10px; border-radius: 12px; border: 1.5px solid var(--primary-green); background: #fff; color: #1b5e20; outline: none; transition: all 0.2s ease; }
@@ -131,7 +131,31 @@
     .mode-tab { padding: 6px 12px; font-size: 13px; font-weight: bold; border-radius: 6px; cursor: pointer; border: none; background: transparent; color: #555; }
     .mode-tab.active { background: #fff; color: var(--primary-green); box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
     .btn-icon { background: none; border: none; font-size: 20px; cursor: pointer; padding: 4px; }
-    .nav-right { display: flex; align-items: center; gap: 4px; }
+    .nav-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    /* 常駐登入身分徽章 */
+    .role-status-badge {
+      font-size: 11px; padding: 2px 7px; border-radius: 10px; font-weight: 900;
+      display: none; align-items: center; gap: 2px; white-space: nowrap; border: 1px solid transparent;
+    }
+    .role-status-badge.role-pharm { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .role-status-badge.role-asst { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    .role-status-badge.role-admin { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .role-status-badge.role-test { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+
+    /* 藥師檢視助理面板唯讀樣式（保持可滑動、按鈕與格子不可點） */
+    .asst-readonly .asst-action-btn { opacity: 0.45 !important; cursor: not-allowed !important; }
+    .asst-readonly .check-btn,
+    .asst-readonly .station-qty-cell,
+    .asst-readonly .matrix-total-cell,
+    .asst-readonly th.sticky-col-check { cursor: default !important; }
+    .asst-readonly .station-qty-cell:active,
+    .asst-readonly .matrix-total-cell:active { transform: none !important; }
+    .readonly-pill {
+      display: none; font-size: 11px; padding: 2px 7px; border-radius: 10px;
+      background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; font-weight: bold; margin-left: 4px;
+    }
+    .asst-readonly .readonly-pill { display: inline-block; }
     
     .container { max-width: 1200px; margin: 8px auto; padding: 0 8px; }
     .shortfall-banner { display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; color: #92400e; animation: fadeIn 0.3s ease; }
@@ -213,7 +237,7 @@
     #biDashboardModal .modal-box { max-width: 1150px; }
     .modal-header { font-size: 17px; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .staff-input { font-size: 18px; font-weight: bold; text-align: center; letter-spacing: 2px; padding: 8px; width: 100%; margin: 10px 0; border: 2px solid var(--primary-green); border-radius: 6px; }
-    .cloud-status { font-size: 11px; padding: 2px 6px; border-radius: 10px; font-weight: bold; background: #e0e0e0; color: #666; }
+    .cloud-status { font-size: 11px; padding: 2px 6px; border-radius: 10px; font-weight: bold; background: #e0e0e0; color: #666; white-space: nowrap; }
     .cloud-status.online { background: #e8f5e9; color: #2e7d32; }
 
     .staff-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
@@ -233,28 +257,27 @@
     .tag-toggle-btn.active-shortage { background: #e0f2fe; border-color: #bae6fd; color: #0369a1; font-weight: bold; }
     .tag-toggle-btn.active-disabled { background: #ffebee; border-color: #ef9a9a; color: #c62828; font-weight: bold; }
 
-    @media (min-width: 600px) { .app-title { display: inline-block; } }
-    @media (max-width: 850px) { .grid-3col { grid-template-columns: 1fr; } }
-  CSS
     /* 避免 reCAPTCHA 徽章擋住底部送單按鈕 */
     .grecaptcha-badge {
       bottom: 70px !important;
       z-index: 50 !important;
       opacity: 0.75;
     }
+
+    @media (min-width: 600px) { .app-title { display: inline-block; } }
+    @media (max-width: 850px) { .grid-3col { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
   <div id="sandboxBanner">🚧 目前為【沙盒測試模式】(不列入正式報表統計) 🚧</div>
 
-  <!-- 新版角色登入畫面 -->
+  <!-- 角色登入畫面 -->
   <div id="globalLoginOverlay">
     <div class="login-box">
       <h2>💊 藥局點藥系統 📋</h2>
       <p>請先選擇您的工作身分 🔒</p>
       
-      <!-- 角色切換區塊 (乾淨俐落) -->
       <div class="role-selector">
         <button id="btnRolePharm" class="role-btn active" onclick="selectRole('pharmacist')">
           <span class="icon">👨‍⚕️</span><span>藥師</span>
@@ -267,11 +290,9 @@
         </button>
       </div>
 
-      <!-- 密碼輸入與提示 (隱藏密碼，改為單位名稱) -->
-      <input type="password" id="globalCodeInput" class="login-input" inputmode="numeric" pattern="[0-9]*" placeholder="請輸入名稱 / 單位名稱" onkeydown="if(event.key==='Enter') executeFirebaseLogin()">
+      <input type="password" id="globalCodeInput" class="login-input" inputmode="numeric" pattern="[0-9]*" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="請輸入名稱 / 單位名稱" onkeydown="if(event.key==='Enter') executeFirebaseLogin()">
       <div id="loginHint">※ 藥師權限：可建立藥單、查閱歷史紀錄</div>
       
-      <!-- 測試模式提示詞修改 -->
       <div style="font-size:11px; color:#888; margin-bottom:8px;">※ 測試模式專區請輸入 測試碼 (免選身分)</div>
       
       <button id="btnLoginAction" class="btn-act btn-submit" style="width:100%; font-size:16px; padding:12px; display:flex; justify-content:center; align-items:center; gap:6px;" onclick="executeFirebaseLogin()">
@@ -299,9 +320,10 @@
     </div>
 
     <div class="nav-right">
+      <span id="roleBadge" class="role-status-badge"></span>
       <span id="cloudBadge" class="cloud-status">未連線</span>
       <button id="btnAdminGear" class="btn-icon" style="display: none;" onclick="openConfigModal()" title="管理員設定與數據">⚙️</button>
-      <button class="btn-icon" onclick="executeLogout()" title="登出切換身分" style="font-size: 14px; border: 1px solid #ccc; border-radius: 4px; padding: 2px 6px; margin-left: 4px;">登出</button>
+      <button class="btn-icon" onclick="executeLogout()" title="登出切換身分" style="font-size: 14px; border: 1px solid #ccc; border-radius: 4px; padding: 2px 6px; margin-left: 2px;">登出</button>
     </div>
   </div>
 
@@ -312,7 +334,6 @@
         <div id="shortfallBannerContent"></div>
       </div>
       
-      <!-- 低庫存比例徽章 -->
       <div class="sheet-title" id="currentStationTitle">
         【 藍籃 <span style="vertical-align:middle;">- 藥品劃記看板</span> 】
         <span id="healthRatioBadge" class="health-badge" style="display:none;">庫存健康度</span>
@@ -325,13 +346,16 @@
     <div id="viewAssistant" style="display: none;">
       <div style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
         <div>
-          <h3 style="margin: 0; color: #333; font-size: 16px;">📦 助理取藥動線矩陣（嚴格依架位動線排序）</h3>
+          <h3 style="margin: 0; color: #333; font-size: 16px; display: flex; align-items: center; flex-wrap: wrap;">
+            <span>📦 助理取藥矩陣（依架位排序）</span>
+            <span class="readonly-pill">🔒 唯讀觀看</span>
+          </h3>
           <span style="font-size:11px; color:#64748b;">💡 操作提示：【完成】標題長按 1 秒可全選/取消 ｜ 微調：各台點擊遞減 ｜ 各台長按 1 秒單獨歸零 ｜ 總量長按 1 秒整列歸零</span>
         </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn-act btn-clear" onclick="openHistoryModal()">📋 員工送單紀錄</button>
-          <button class="btn-act btn-clear" id="btnBiDashboard" style="background:#e0e7ff; color:#3730a3; font-weight:bold; display:none;" onclick="openBiDashboardModal()">📊 數據分析與歷史匯出</button>
-          <button class="btn-act btn-clear" style="background:#e8f5e9; color:#2e7d32;" onclick="clearDoneItems()">確認取藥並清空</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-act btn-clear asst-action-btn" onclick="openHistoryModal()">📋 員工送單紀錄</button>
+          <button class="btn-act btn-clear asst-action-btn" id="btnBiDashboard" style="background:#e0e7ff; color:#3730a3; font-weight:bold; display:none;" onclick="openBiDashboardModal()">📊 數據分析與歷史匯出</button>
+          <button class="btn-act btn-clear asst-action-btn" style="background:#e8f5e9; color:#2e7d32;" onclick="openClearConfirmModal()">確認取藥並清空</button>
         </div>
       </div>
       <div class="matrix-card">
@@ -368,9 +392,20 @@
   <div class="modal-overlay" id="authModal">
     <div class="modal-box" style="max-width:340px; text-align:center;">
       <div class="modal-header"><span>🔒 助理取藥權限驗證</span><button style="border:none;background:none;font-size:20px;cursor:pointer;" onclick="closeAuthModal()">✕</button></div>
-      <p style="font-size:13px; color:#555; margin:4px 0 10px;">您目前的角色無權進入助理面板。<br>請輸入現場助理專屬代碼臨時進入：</p>
-      <input type="password" inputmode="numeric" id="authCodeInput" class="staff-input" placeholder="請輸入授權代碼">
+      <p style="font-size:13px; color:#555; margin:4px 0 10px;">您目前的角色無權進入助理面板。<br>請輸入現場助理專屬代碼臨時進入（唯讀觀看）：</p>
+      <input type="password" inputmode="numeric" id="authCodeInput" class="staff-input" placeholder="請輸入授權代碼" onkeydown="if(event.key==='Enter') confirmAssistantAccess()">
       <div style="display:flex; justify-content:flex-end; gap:8px;"><button class="btn-act btn-clear" onclick="closeAuthModal()">取消</button><button class="btn-act btn-submit" onclick="confirmAssistantAccess()">驗證進入</button></div>
+    </div>
+  </div>
+
+  <!-- 助理清空前身分確認視窗 -->
+  <div class="modal-overlay" id="clearAuthModal">
+    <div class="modal-box" style="max-width:380px; text-align:center;">
+      <div class="modal-header"><span>🔑 驗證取藥清空人員代碼</span><button style="border:none;background:none;font-size:20px;cursor:pointer;" onclick="closeClearConfirmModal()">✕</button></div>
+      <p style="font-size:13px; color:#555; margin:4px 0 10px;">請輸入授權的助理人員代碼以確認清空：</p>
+      <input type="text" inputmode="numeric" id="clearStaffCodeInput" class="staff-input" placeholder="請輸入助理代碼" onkeydown="if(event.key==='Enter') confirmClearDoneItems()">
+      <div id="clearSummaryPreview" style="font-size:12px; color:#666; max-height:120px; overflow-y:auto; margin-bottom:12px; background:#f9f9f9; padding:6px; border-radius:4px; text-align:left;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;"><button class="btn-act btn-clear" onclick="closeClearConfirmModal()">取消</button><button class="btn-act btn-submit" onclick="confirmClearDoneItems()">驗證並清空</button></div>
     </div>
   </div>
 
@@ -378,7 +413,7 @@
     <div class="modal-box" style="max-width:380px; text-align:center;">
       <div class="modal-header"><span>🔑 驗證點餐員工代碼</span><button style="border:none;background:none;font-size:20px;cursor:pointer;" onclick="closeSubmitModal()">✕</button></div>
       <p style="font-size:13px; color:#555; margin:4px 0 10px;">請輸入授權的點餐員工代碼（全數字）：</p>
-      <input type="number" inputmode="numeric" id="staffCodeInput" class="staff-input" placeholder="例如：1502204">
+      <input type="number" inputmode="numeric" id="staffCodeInput" class="staff-input" placeholder="例如：1502204" onkeydown="if(event.key==='Enter') confirmSubmitOrder()">
       <div id="submitSummaryPreview" style="font-size:12px; color:#666; max-height:120px; overflow-y:auto; margin-bottom:12px; background:#f9f9f9; padding:6px; border-radius:4px; text-align:left;"></div>
       <div style="display:flex; justify-content:flex-end; gap:8px;"><button class="btn-act btn-clear" onclick="closeSubmitModal()">取消</button><button class="btn-act btn-submit" onclick="confirmSubmitOrder()">驗證並送出</button></div>
     </div>
@@ -500,17 +535,11 @@
     // ==========================================
     // 🚀 1. 設定檔與全域變數宣告
     // ==========================================
-    const BUILTIN_FIREBASE_CONFIG = { 
-      apiKey: "AIzaSyBMGEK8-0otJVkKWSoJQiWGhJ5JD54Wbyg", 
-      authDomain: "pharmacy-order-20f00.firebaseapp.com", 
-      databaseURL: "https://pharmacy-order-20f00-default-rtdb.firebaseio.com", 
-      projectId: "pharmacy-order-20f00" 
-    };
-
     const ACCOUNTS = {
         pharmacist: 'pharm@cch.tw',
         assistant: 'asst@cch.tw',
-        admin: 'admin@cch.tw'
+        admin: 'admin@cch.tw',
+        test: 'test@cch.tw'
     };
 
     const TEST_PASS = "99999"; 
@@ -546,50 +575,86 @@
     let isFirebaseConnected = false; 
     let pendingArchiveData = null;
 
-    // ==========================================
-    // 🚀 2. 喚醒 Firebase
-    // ==========================================
-    //初始化已經移到上方 <script type="module"> 裡完成
-    //if (!firebase.apps.length) {
-    //  firebase.initializeApp(BUILTIN_FIREBASE_CONFIG);
-    //}
+    // 判斷目前是否為「藥師檢視助理面板的唯讀狀態」
+    function isAssistantReadOnly() {
+      return currentUserRole === 'pharmacist';
+    }
+
+    // 更新導覽列常駐登入身分徽章
+    function updateRoleBadge() {
+      const badge = document.getElementById("roleBadge");
+      if (!badge) return;
+
+      badge.className = "role-status-badge";
+      if (!currentUserRole) {
+        badge.style.display = "none";
+        badge.innerText = "";
+        return;
+      }
+
+      if (isTestMode) {
+        badge.classList.add("role-test");
+        badge.innerText = "🚧 沙盒測試";
+      } else if (currentUserRole === 'admin') {
+        badge.classList.add("role-admin");
+        badge.innerText = "⚙️ 管理員";
+      } else if (currentUserRole === 'assistant') {
+        badge.classList.add("role-asst");
+        badge.innerText = "📦 助理";
+      } else if (currentUserRole === 'pharmacist') {
+        badge.classList.add("role-pharm");
+        badge.innerText = "👨‍⚕️ 藥師";
+      } else {
+        badge.style.display = "none";
+        return;
+      }
+      badge.style.display = "inline-flex";
+    }
 
     // ==========================================
-    // 🚀 3. Phase 2.2 角色登入邏輯 (代碼化升級 + 魔法沙盒)
+    // 🚀 2. 角色登入邏輯 (Phase 2.4 + 管理員完整密碼)
     // ==========================================
     function checkGlobalAuth() {
         firebase.auth().onAuthStateChanged((user) => {
             if (user) {
                 document.getElementById("globalLoginOverlay").style.display = "none";
                 
-                if (user.email === 'test@cch.tw') currentUserRole = 'admin'; // 測試帳號給予主管權限方便測試
+                if (user.email === ACCOUNTS.test) currentUserRole = 'admin';
                 else if (user.email === ACCOUNTS.admin) currentUserRole = 'admin';
                 else if (user.email === ACCOUNTS.pharmacist) currentUserRole = 'pharmacist';
                 else if (user.email === ACCOUNTS.assistant) currentUserRole = 'assistant';
                 else currentUserRole = 'unknown';
 
-                applyRolePermissions();
-
                 const storedMode = sessionStorage.getItem("pharmacy_test_mode") || localStorage.getItem("pharmacy_test_mode");
-                if (storedMode === "true") enableTestModeEnvironment();
-                
+                if (storedMode === "true" || user.email === ACCOUNTS.test) {
+                  enableTestModeEnvironment();
+                } else {
+                  resetToProductionNodes();
+                }
+
+                applyRolePermissions();
                 initSync();
             } else {
                 document.getElementById("globalLoginOverlay").style.display = "flex";
                 document.getElementById("btnAdminGear").style.display = "none";
                 document.getElementById("btnBiDashboard").style.display = "none";
                 currentUserRole = null;
-
-                // 👈 登出時，強制把橫幅收起來，並把連線切回正式區 (避免殘影)
-                document.getElementById("sandboxBanner").style.display = "none";
-                isTestMode = false;
-                nodeActiveOrders = "active_orders_p2";
-                nodeOrderHistory = "order_history_p2";
-                nodeShortfalls = "shortfalls_p2";
-                nodeStaffConfig = "staff_config_p2"; 
-                nodeMenuConfig = "menu_config_p2";
+                isAssistantAuthenticated = false;
+                
+                resetToProductionNodes();
+                updateRoleBadge();
             }
         });
+    }
+
+    function resetToProductionNodes() {
+        document.getElementById("sandboxBanner").style.display = "none";
+        isTestMode = false;
+        nodeActiveOrders = "active_orders_p2";
+        nodeOrderHistory = "order_history_p2";
+        nodeShortfalls = "shortfalls_p2";
+        nodeStaffConfig = "staff_config_p2"; 
+        nodeMenuConfig = "menu_config_p2";
     }
 
     function selectRole(role) {
@@ -601,19 +666,29 @@
       const input = document.getElementById('globalCodeInput');
       const hint = document.getElementById('loginHint');
       
-      input.placeholder = "單位名稱";
-      
-      if (role === 'pharmacist') {
-        document.getElementById('btnRolePharm').classList.add('active');
-        hint.style.color = "#0369a1"; hint.style.backgroundColor = "#e0f2fe"; hint.innerText = "※ 藥師權限：可建立藥單、查閱歷史紀錄";
+      // 依角色切換手機鍵盤模式：管理員需要英數鍵盤，藥師/助理維持數字鍵盤
+      if (role === 'admin') {
+        document.getElementById('btnRoleAdmin').classList.add('active');
+        input.setAttribute('inputmode', 'text');
+        input.removeAttribute('pattern');
+        input.placeholder = "請輸入完整密碼";
+        hint.style.color = "#4c1d95"; hint.style.backgroundColor = "#ede9fe"; hint.innerText = "※ 管理員權限：全系統讀寫、菜單與人員設定";
       } else if (role === 'assistant') {
         document.getElementById('btnRoleAsst').classList.add('active');
+        input.setAttribute('inputmode', 'numeric');
+        input.setAttribute('pattern', '[0-9]*');
+        input.placeholder = "單位名稱";
         hint.style.color = "#b45309"; hint.style.backgroundColor = "#fef3c7"; hint.innerText = "※ 助理權限：可處理藥單實出、切換低庫存";
-      } else if (role === 'admin') {
-        document.getElementById('btnRoleAdmin').classList.add('active');
-        hint.style.color = "#4c1d95"; hint.style.backgroundColor = "#ede9fe"; hint.innerText = "※ 管理員權限：全系統讀寫、菜單與人員設定";
+      } else {
+        document.getElementById('btnRolePharm').classList.add('active');
+        input.setAttribute('inputmode', 'numeric');
+        input.setAttribute('pattern', '[0-9]*');
+        input.placeholder = "單位名稱";
+        hint.style.color = "#0369a1"; hint.style.backgroundColor = "#e0f2fe"; hint.innerText = "※ 藥師權限：可建立藥單、查閱歷史紀錄";
       }
-      input.value = ""; input.focus();
+      input.value = "";
+      input.blur();
+      setTimeout(() => input.focus(), 30);
     }
 
     function executeFirebaseLogin() {
@@ -623,18 +698,16 @@
       const btn = document.getElementById("btnLoginAction");
       btn.innerHTML = `<span style="font-size:18px;">⏳</span> 驗證中...`; btn.disabled = true;
 
-      // 💡 99999 魔法：自動登入測試帳號並進入沙盒
+      // 99999 沙盒模式（先貼標籤再登入）
       if (inputPass === TEST_PASS) {
-          // 👈 提早在開門前就把沙盒標籤貼好
-          localStorage.setItem("pharmacy_test_mode", "true"); 
-          
-          firebase.auth().signInWithEmailAndPassword('test@cch.tw', 'test99999')
+          localStorage.setItem("pharmacy_test_mode", "true");
+          firebase.auth().signInWithEmailAndPassword(ACCOUNTS.test, 'test99999')
             .then(() => {
                 btn.innerHTML = `<span style="font-size:18px;">🔗</span> 身分驗證並連線`; btn.disabled = false;
             })
-            .catch((error) => {
-                localStorage.removeItem("pharmacy_test_mode"); // 登入失敗要把標籤撕掉
-                alert(`沙盒登入失敗 (代碼: E101)`);
+            .catch(() => {
+                localStorage.removeItem("pharmacy_test_mode");
+                alert("沙盒登入失敗 (代碼: E101)");
                 btn.innerHTML = `<span style="font-size:18px;">🔗</span> 身分驗證並連線`; btn.disabled = false;
             });
           return;
@@ -643,17 +716,18 @@
       localStorage.removeItem("pharmacy_test_mode");
       const email = ACCOUNTS[currentSelectedRole];
       
+      // 管理員改為直接驗證完整輸入密碼，不再自動補前綴
       let finalPass = "";
       if (currentSelectedRole === 'pharmacist') finalPass = "pharm" + inputPass;
       else if (currentSelectedRole === 'assistant') finalPass = "asst" + inputPass;
-      else if (currentSelectedRole === 'admin') finalPass = "admin" + inputPass;
+      else if (currentSelectedRole === 'admin') finalPass = inputPass;
 
       firebase.auth().signInWithEmailAndPassword(email, finalPass)
-          .then((userCredential) => {
+          .then(() => {
               btn.innerHTML = `<span style="font-size:18px;">🔗</span> 身分驗證並連線`; btn.disabled = false;
           })
-          .catch((error) => {
-              alert(`操作失敗 (代碼: E101)`);
+          .catch(() => {
+              alert("操作失敗 (代碼: E101)");
               btn.innerHTML = `<span style="font-size:18px;">🔗</span> 身分驗證並連線`; btn.disabled = false;
           });
     }
@@ -662,25 +736,32 @@
         if(confirm("確定要登出並回到身分選擇畫面嗎？")) {
             firebase.auth().signOut().then(() => {
                 localStorage.removeItem("pharmacy_test_mode");
+                sessionStorage.removeItem("pharmacy_test_mode");
                 appMode = 'pharmacist'; 
             });
         }
     }
 
     function applyRolePermissions() {
+        const asstView = document.getElementById("viewAssistant");
+        updateRoleBadge();
+
         if (currentUserRole === 'admin') {
             document.getElementById("btnAdminGear").style.display = "block";
             document.getElementById("btnBiDashboard").style.display = "block";
+            asstView.classList.remove("asst-readonly");
             isAssistantAuthenticated = true; 
             switchMode('pharmacist');
         } else if (currentUserRole === 'assistant') {
             document.getElementById("btnAdminGear").style.display = "none";
             document.getElementById("btnBiDashboard").style.display = "none";
+            asstView.classList.remove("asst-readonly");
             isAssistantAuthenticated = true; 
             switchMode('assistant'); 
         } else {
             document.getElementById("btnAdminGear").style.display = "none";
             document.getElementById("btnBiDashboard").style.display = "none";
+            asstView.classList.add("asst-readonly");
             isAssistantAuthenticated = false; 
             switchMode('pharmacist');
         }
@@ -688,23 +769,17 @@
 
     function enableTestModeEnvironment() {
         isTestMode = true;
-
-        // 訂單、歷史紀錄、短缺通知：切換到獨立的測試區 (避免弄髒正式報表)
+        // 訂單、歷史紀錄、短缺通知隔離至測試區；菜單與人員共用正式區
         nodeActiveOrders = "active_orders_test";
         nodeOrderHistory = "order_history_test";
         nodeShortfalls = "shortfalls_test";
-
-        // 💡 刪除或註解掉下面這兩行，讓沙盒模式繼續沿用「正式區」的菜單與人員！
-        // nodeStaffConfig = "staff_config_test"; 
-        // nodeMenuConfig = "menu_config_test";
-
         document.getElementById("sandboxBanner").style.display = "block";
     }
 
     window.onload = checkGlobalAuth;
 
     // ==========================================
-    // 🚀 4. 資料庫連線與同步 
+    // 🚀 3. 資料庫連線與同步 
     // ==========================================
     function initSync() {
       document.getElementById("cloudBadge").innerText = "🔑 連線中...";
@@ -868,6 +943,7 @@
     let asstPressTimer = null; let isAsstLongPress = false;
 
     function handleAsstCellClick(orderId, medId) {
+      if (isAssistantReadOnly()) return;
       if (!isFirebaseConnected) { alert("操作失敗 (代碼: E301)"); return; }
       if (isAsstLongPress) { isAsstLongPress = false; return; }
       const order = activeOrdersList.find(o => o.id === orderId); if (!order) return;
@@ -877,6 +953,7 @@
     }
 
     function startAsstCellLongPress(orderId, medId) {
+      if (isAssistantReadOnly()) return;
       if (!isFirebaseConnected) return; isAsstLongPress = false;
       asstPressTimer = setTimeout(() => {
         isAsstLongPress = true; const order = activeOrdersList.find(o => o.id === orderId); if (!order) return;
@@ -890,6 +967,7 @@
 
     let asstTotalPressTimer = null;
     function startAsstTotalLongPress(medId) {
+      if (isAssistantReadOnly()) return;
       if (!isFirebaseConnected) return;
       asstTotalPressTimer = setTimeout(() => {
         let totalActual = 0; 
@@ -907,6 +985,7 @@
 
     let headerCheckPressTimer = null;
     function startHeaderCheckLongPress() {
+        if (isAssistantReadOnly()) return;
         if (!isFirebaseConnected) return;
         headerCheckPressTimer = setTimeout(() => {
             if (navigator.vibrate) navigator.vibrate(80);
@@ -1085,9 +1164,42 @@
       if (!hasAnyOrder) tbody.innerHTML = `<tr><td colspan="${5 + stationColumns.length}" style="padding: 26px; color: #888;">目前無待處理藥單</td></tr>`;
     }
 
-    function toggleCheck(medId) { checkedItems[medId] = !checkedItems[medId]; renderAssistantMatrix(); }
+    function toggleCheck(medId) {
+      if (isAssistantReadOnly()) return;
+      checkedItems[medId] = !checkedItems[medId];
+      renderAssistantMatrix();
+    }
 
-    function clearDoneItems() {
+    // 助理清空前身分驗證視窗
+    function openClearConfirmModal() {
+      if (isAssistantReadOnly()) return;
+      if (!isFirebaseConnected) { alert("操作失敗 (代碼: E301)"); return; }
+      const doneIds = Object.keys(checkedItems).filter(k => checkedItems[k]);
+      if (doneIds.length === 0) { alert("尚未勾選項目！"); return; }
+
+      document.getElementById("clearSummaryPreview").innerHTML =
+        `<div style="font-weight:bold; color:#2e7d32; margin-bottom:4px;">即將歸檔清空 ${doneIds.length} 項已勾選藥品：</div>` +
+        doneIds.map(id => `<div>• ${escapeHtml(findMedAcrossAll(id)?.name || id)}</div>`).join("");
+      document.getElementById("clearStaffCodeInput").value = "";
+      document.getElementById("clearAuthModal").style.display = "flex";
+      setTimeout(() => document.getElementById("clearStaffCodeInput").focus(), 100);
+    }
+
+    function closeClearConfirmModal() {
+      document.getElementById("clearAuthModal").style.display = "none";
+    }
+
+    function confirmClearDoneItems() {
+      if (isAssistantReadOnly()) return;
+      const code = document.getElementById("clearStaffCodeInput").value.trim();
+      const validAssistant = (staffConfig.assistants || []).find(a => a.code === code);
+      if (!validAssistant) { alert("查無此助理授權代碼！"); return; }
+      closeClearConfirmModal();
+      clearDoneItems(validAssistant);
+    }
+
+    function clearDoneItems(verifiedAssistant) {
+      if (isAssistantReadOnly()) return;
       if (!isFirebaseConnected) { alert("操作失敗 (代碼: E301)"); return; }
       const doneIds = Object.keys(checkedItems).filter(k => checkedItems[k]);
       if (doneIds.length === 0) { alert("尚未勾選項目！"); return; }
@@ -1138,7 +1250,10 @@
           updates[`${nodeOrderHistory}/${recId}`] = {
             id: recId, orderId: order.id || "unknown", station: order.station || "未分類", 
             displayLabel: order.displayLabel || order.station || "未分類", staffCode: order.staffCode || "0000", 
-            staffName: order.staffName || "未具名", createDate: order.createDate || dateStr, 
+            staffName: order.staffName || "未具名",
+            clearStaffCode: verifiedAssistant ? verifiedAssistant.code : "",
+            clearStaffName: verifiedAssistant ? verifiedAssistant.name : "",
+            createDate: order.createDate || dateStr, 
             createTime: order.time || timeStr, createTimestamp: order.createTimestamp || Date.now(),
             completeDate: dateStr, completeTime: timeStr, completeHour: currentHour, 
             completeMinute: currentMinute, completeTimestamp: Date.now(), timestamp: Date.now(),
@@ -1214,7 +1329,7 @@
             console.error("Archive Error Detailed:", err);
             cloudBadge.innerText = "❌ 連線失敗"; cloudBadge.className = "cloud-status"; cloudBadge.style.backgroundColor = "#fecaca";
             let code = "E401";
-            if(err.message.includes("Permission denied")) code = "E201";
+            if(err.message && err.message.includes("Permission denied")) code = "E201";
             alert(`操作失敗 (代碼: ${code})`);
         }
     }
@@ -1246,10 +1361,11 @@
           renderPharmacistBoard(); 
           
           document.getElementById("cloudBadge").innerText = "☁️ 雲端同步中"; document.getElementById("cloudBadge").className = "cloud-status online"; document.getElementById("cloudBadge").style.backgroundColor = "#e8f5e9";
-          closeSubmitModal(); 
+          closeSubmitModal();
+          alert(`✅ 送單完成！\n【${displayLabel}】已成功傳送至助理端。`);
       } catch (err) { 
           let code = "E401";
-          if(err.message.includes("Permission denied")) code = "E201";
+          if(err.message && err.message.includes("Permission denied")) code = "E201";
           alert(`操作失敗 (代碼: ${code})`); 
       }
     }
@@ -1265,6 +1381,7 @@
     function resetCurrentDraft() { if (confirm("確定要清空當前草稿嗎？")) { draftOrders = {}; editingMedId = null; renderPharmacistBoard(); } }
 
     function openHistoryModal() {
+      if (appMode === "assistant" && isAssistantReadOnly()) return;
       const content = document.getElementById("historyListContent");
       if (activeOrdersList.length === 0) { content.innerHTML = "<p style='color:#888; text-align:center;'>目前無待處理紀錄</p>"; } 
       else {
@@ -1333,7 +1450,7 @@
         (group.items || []).forEach((med, mIdx) => {
           const row = document.createElement("div"); row.className = "editor-med-row"; row.draggable = true; row.dataset.gidx = gIdx; row.dataset.midx = mIdx;
           
-          row.innerHTML = `<span class="drag-handle" title="按住拖曳排序">☰</span><input type="text" value="${escapeHtml(med.name)}" style="flex:1; font-size:11.5px; padding:2px 4px; border:1px solid #cbd5e1; border-radius:3px;" onchange="updateMedField(${gIdx}, ${mIdx}, 'name', this.value)" placeholder="藥名"><input type="text" value="${escapeHtml(med.unit || '')}" style="width:36px; font-size:11px; text-align:center; padding:2px; border:1px solid #cbd5e1; border-radius:3px;" onchange="updateMedField(${gIdx}, ${mIdx}, 'unit', this.value)" placeholder="單位"><input type="number" min="1" max="9" value="${med.max || 5}" style="width:34px; font-size:11px; text-align:center; padding:2px; border:1px solid #cbd5e1; border-radius:3px;" onchange="updateMedField(${gIdx}, ${mIdx}, 'max', parseInt(this.value))" title="上限數"><div style="display:flex; gap:2px;"><button class="tag-toggle-btn ${med.pkgChange ? 'active-pkg' : ''}" onclick="toggleMedFlag(${gIdx}, ${mIdx}, 'pkgChange')">換包裝</button><button class="tag-toggle-btn ${med.shortage ? 'active-shortage' : ''}" onclick="toggleMedFlag(${gIdx}, ${mIdx}, 'shortage')">低庫存</button><button class="tag-toggle-btn ${med.disabled ? 'active-disabled' : ''}" onclick="toggleMedFlag(${gIdx}, ${mIdx}, 'disabled')">禁點</button></div><button class="move-btn" onclick="moveMed(${gIdx}, ${mIdx}, -1)" ${mIdx === 0 ? 'disabled' : ''}>▲</button><button class="move-btn" onclick="moveMed(${gIdx}, 1)" ${mIdx === group.items.length - 1 ? 'disabled' : ''}>▼</button><button class="move-btn" style="color:#d32f2f;" onclick="deleteMed(${gIdx}, ${mIdx})">✕</button>`;
+          row.innerHTML = `<span class="drag-handle" title="按住拖曳排序">☰</span><input type="text" value="${escapeHtml(med.name)}" style="flex:1; font-size:11.5px; padding:2px 4px; border:1px solid #cbd5e1; border-radius:3px;" onchange="updateMedField(${gIdx}, ${mIdx}, 'name', this.value)" placeholder="藥名"><input type="text" value="${escapeHtml(med.unit || '')}" style="width:36px; font-size:11px; text-align:center; padding:2px; border:1px solid #cbd5e1; border-radius:3px;" onchange="updateMedField(${gIdx}, ${mIdx}, 'unit', this.value)" placeholder="單位"><input type="number" min="1" max="9" value="${med.max || 5}" style="width:34px; font-size:11px; text-align:center; padding:2px; border:1px solid #cbd5e1; border-radius:3px;" onchange="updateMedField(${gIdx}, ${mIdx}, 'max', parseInt(this.value))" title="上限數"><div style="display:flex; gap:2px;"><button class="tag-toggle-btn ${med.pkgChange ? 'active-pkg' : ''}" onclick="toggleMedFlag(${gIdx}, ${mIdx}, 'pkgChange')">換包裝</button><button class="tag-toggle-btn ${med.shortage ? 'active-shortage' : ''}" onclick="toggleMedFlag(${gIdx}, ${mIdx}, 'shortage')">低庫存</button><button class="tag-toggle-btn ${med.disabled ? 'active-disabled' : ''}" onclick="toggleMedFlag(${gIdx}, ${mIdx}, 'disabled')">禁點</button></div><button class="move-btn" onclick="moveMed(${gIdx}, ${mIdx}, -1)" ${mIdx === 0 ? 'disabled' : ''}>▲</button><button class="move-btn" onclick="moveMed(${gIdx}, ${mIdx}, 1)" ${mIdx === group.items.length - 1 ? 'disabled' : ''}>▼</button><button class="move-btn" style="color:#d32f2f;" onclick="deleteMed(${gIdx}, ${mIdx})">✕</button>`;
           
           row.ondragstart = (e) => { row.classList.add("dragging"); e.dataTransfer.setData("text/plain", JSON.stringify({ gIdx, mIdx })); }; row.ondragend = () => row.classList.remove("dragging"); row.ondragover = (e) => e.preventDefault();
           
@@ -1450,7 +1567,12 @@
     }
 
     let archivedHistoryList = [];
-    function openBiDashboardModal() { document.getElementById("biDashboardModal").style.display = "flex"; setBiQuickRange('7days'); loadHistoryFromCloud(); }
+    function openBiDashboardModal() {
+      if (isAssistantReadOnly()) return;
+      document.getElementById("biDashboardModal").style.display = "flex";
+      setBiQuickRange('7days');
+      loadHistoryFromCloud();
+    }
     function closeBiDashboardModal() { document.getElementById("biDashboardModal").style.display = "none"; }
 
     function loadHistoryFromCloud() {
@@ -1467,33 +1589,23 @@
       const now = new Date(); const endStr = getTwDate(now); let start = new Date();
       if (type === '7days') { start.setDate(now.getDate() - 6); } 
       else if (type === '30days') { start.setDate(now.getDate() - 29); }
-      else if (type === 'all') { start.setFullYear(2020); }
+      else if (type === 'all') { start = new Date(2025, 0, 1); }
       document.getElementById("biStartDate").value = getTwDate(start); document.getElementById("biEndDate").value = endStr; refreshBiDashboard();
     }
 
-    function refreshBiDashboard() {
-      const startStr = document.getElementById("biStartDate").value; 
+    function getFilteredBiRecords() {
+      const startStr = document.getElementById("biStartDate").value;
       const endStr = document.getElementById("biEndDate").value;
-      
-      const records = archivedHistoryList.filter(rec => { 
-        const d = rec.completeDate || rec.createDate || ""; 
-        if (startStr && d < startStr) return false; 
-        if (endStr && d > endStr) return false; 
-        return true; 
+      return archivedHistoryList.filter(rec => {
+        const d = rec.completeDate || rec.createDate || "";
+        if (startStr && d < startStr) return false;
+        if (endStr && d > endStr) return false;
+        return true;
       });
-      document.getElementById("biFilteredCount").innerText = records.length;
+    }
 
-      const recordsBody = document.getElementById("biRecordsTableBody");
-      if (records.length === 0) { 
-        recordsBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:16px;">無紀錄</td></tr>`; 
-      } else { 
-        recordsBody.innerHTML = records.slice(0, 50).map(rec => { 
-          const itemsTxt = (rec.items || []).map(i => `<span style="${i.shortfall > 0 ? 'color:#dc2626; font-weight:bold;' : ''}">${escapeHtml(i.medName)}: 出${i.actual}(需${i.req})</span>`).join("、 "); 
-          return `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:6px;">${rec.completeDate||''}<br>${rec.completeTime||''}</td><td style="padding:6px;">${escapeHtml(rec.displayLabel||rec.station)}</td><td style="padding:6px;">${escapeHtml(rec.staffName||'')}<br>(${rec.staffCode})</td><td style="padding:6px; font-size:11px;">${itemsTxt}</td></tr>`; 
-        }).join(""); 
-      }
-
-      let totalReq = 0; let totalShortfall = 0; let itemStats = {}; 
+    function computeBiStats(records) {
+      let totalReq = 0; let totalShortfall = 0; let itemStats = {};
       let slotMorning = 0; let slotAfternoon = 0; let slotNight = 0;
       let staffStats = {};
 
@@ -1506,7 +1618,7 @@
         else slotNight++;
 
         const sCode = rec.staffCode || "0000";
-        if (!staffStats[sCode]) staffStats[sCode] = { name: rec.staffName || "未具名", qty: 0, batches: 0, items: {} };
+        if (!staffStats[sCode]) staffStats[sCode] = { code: sCode, name: rec.staffName || "未具名", qty: 0, batches: 0, items: {} };
         staffStats[sCode].batches++;
 
         (rec.items || []).forEach(item => {
@@ -1524,42 +1636,160 @@
         });
       });
 
-      document.getElementById("biStatTotalReq").innerText = totalReq;
-      document.getElementById("biStatTotalShortfall").innerText = totalShortfall;
-      const sfRate = totalReq > 0 ? ((totalShortfall / totalReq) * 100).toFixed(1) : 0;
+      const sfArray = Object.entries(itemStats)
+        .filter(([_, stats]) => stats.shortfall > 0)
+        .sort((a, b) => b[1].shortfall - a[1].shortfall)
+        .slice(0, 10);
+
+      const staffArray = Object.values(staffStats).sort((a, b) => b.batches - a.batches);
+
+      return { totalReq, totalShortfall, slotMorning, slotAfternoon, slotNight, sfArray, staffArray };
+    }
+
+    function refreshBiDashboard() {
+      const records = getFilteredBiRecords();
+      document.getElementById("biFilteredCount").innerText = records.length;
+
+      const recordsBody = document.getElementById("biRecordsTableBody");
+      if (records.length === 0) { 
+        recordsBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:16px;">無紀錄</td></tr>`; 
+      } else { 
+        recordsBody.innerHTML = records.slice(0, 50).map(rec => { 
+          const itemsTxt = (rec.items || []).map(i => `<span style="${i.shortfall > 0 ? 'color:#dc2626; font-weight:bold;' : ''}">${escapeHtml(i.medName)}: 出${i.actual}(需${i.req})</span>`).join("、 "); 
+          return `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:6px;">${rec.completeDate||''}<br>${rec.completeTime||''}</td><td style="padding:6px;">${escapeHtml(rec.displayLabel||rec.station)}</td><td style="padding:6px;">${escapeHtml(rec.staffName||'')}<br>(${rec.staffCode})</td><td style="padding:6px; font-size:11px;">${itemsTxt}</td></tr>`; 
+        }).join(""); 
+      }
+
+      const stats = computeBiStats(records);
+
+      document.getElementById("biStatTotalReq").innerText = stats.totalReq;
+      document.getElementById("biStatTotalShortfall").innerText = stats.totalShortfall;
+      const sfRate = stats.totalReq > 0 ? ((stats.totalShortfall / stats.totalReq) * 100).toFixed(1) : 0;
       const rateEl = document.getElementById("biStatShortfallRate");
       rateEl.innerText = `短缺率: ${sfRate}%`;
       if (sfRate > 5) { rateEl.style.background = "#fef2f2"; rateEl.style.color = "#dc2626"; rateEl.style.borderColor = "#fca5a5"; }
       else { rateEl.style.background = "#fef3c7"; rateEl.style.color = "#b45309"; rateEl.style.borderColor = "#fde68a"; }
 
-      const sfArray = Object.entries(itemStats).filter(([_, stats]) => stats.shortfall > 0).sort((a, b) => b[1].shortfall - a[1].shortfall).slice(0, 10);
       const topSfEl = document.getElementById("biTopShortfallList");
-      if (sfArray.length === 0) topSfEl.innerHTML = "無短缺紀錄";
-      else topSfEl.innerHTML = sfArray.map(([name, stats]) => `<div style="display:flex; justify-content:space-between; margin-bottom:6px; border-bottom:1px dashed #e2e8f0; padding-bottom:2px;"><span>${escapeHtml(name.split(' / ')[0])}</span><span style="color:#dc2626; font-weight:bold;">${stats.shortfall} <span style="font-size:9px; color:#94a3b8;">(${((stats.shortfall/stats.req)*100).toFixed(0)}%)</span></span></div>`).join("");
+      if (stats.sfArray.length === 0) topSfEl.innerHTML = "無短缺紀錄";
+      else topSfEl.innerHTML = stats.sfArray.map(([name, st]) => `<div style="display:flex; justify-content:space-between; margin-bottom:6px; border-bottom:1px dashed #e2e8f0; padding-bottom:2px;"><span>${escapeHtml(name.split(' / ')[0])}</span><span style="color:#dc2626; font-weight:bold;">${st.shortfall} <span style="font-size:9px; color:#94a3b8;">(${((st.shortfall/st.req)*100).toFixed(0)}%)</span></span></div>`).join("");
 
-      document.getElementById("biSlotMorning").innerText = slotMorning;
-      document.getElementById("biSlotAfternoon").innerText = slotAfternoon;
-      document.getElementById("biSlotNight").innerText = slotNight;
+      document.getElementById("biSlotMorning").innerText = stats.slotMorning;
+      document.getElementById("biSlotAfternoon").innerText = stats.slotAfternoon;
+      document.getElementById("biSlotNight").innerText = stats.slotNight;
 
-      const staffArray = Object.values(staffStats).sort((a, b) => b.batches - a.batches);
       const staffBody = document.getElementById("biStaffHabitsBody");
-      if (staffArray.length === 0) staffBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:8px;">暫無資料</td></tr>`;
-      else staffBody.innerHTML = staffArray.map(st => {
+      if (stats.staffArray.length === 0) staffBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:8px;">暫無資料</td></tr>`;
+      else staffBody.innerHTML = stats.staffArray.map(st => {
          const topItem = Object.entries(st.items).sort((a, b) => b[1] - a[1])[0];
          const topItemName = topItem ? topItem[0].split(' / ')[0] : "-";
          return `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:6px 6px;">${escapeHtml(st.name)}</td><td style="padding:6px 6px; text-align:center; font-weight:bold;">${st.qty}</td><td style="padding:6px 6px; text-align:center; color:#1d4ed8;">${st.batches} 批</td><td style="padding:6px 6px; font-size:10px; color:#64748b;">${escapeHtml(topItemName)}</td></tr>`;
       }).join("");
     }
 
+    // 完整版 Excel 匯出（依選取區間篩選 + 4 張工作表 + 完整檔名）
     function exportHistoryExcel() {
-      const records = archivedHistoryList;
-      if (records.length === 0) { alert("無資料可匯出！"); return; }
+      const records = getFilteredBiRecords();
+      if (records.length === 0) { alert("所選區間內無資料可匯出！"); return; }
+
+      const startStr = document.getElementById("biStartDate").value || "起始";
+      const endStr = document.getElementById("biEndDate").value || "最新";
+      const stats = computeBiStats(records);
+
+      // 工作表 1：歷史紀錄明細
       const historyData = [];
       records.forEach(rec => {
-        (rec.items || []).forEach(item => { historyData.push({ "日期": rec.completeDate||"", "時間": rec.completeTime||"", "色籃": rec.displayLabel||"", "人員": rec.staffName||"", "工號": rec.staffCode||"", "藥品": item.medName||"", "需求": item.req||0, "實出": item.actual||0, "少發": item.shortfall||0 }); });
+        let durationMin = "";
+        if (rec.createTimestamp && rec.completeTimestamp && rec.completeTimestamp >= rec.createTimestamp) {
+          durationMin = Number(((rec.completeTimestamp - rec.createTimestamp) / 60000).toFixed(1));
+        }
+        (rec.items || []).forEach(item => {
+          const req = item.req || 0;
+          const actual = item.actual !== undefined ? item.actual : req;
+          const shortfall = item.shortfall !== undefined ? item.shortfall : Math.max(0, req - actual);
+          historyData.push({
+            "歸檔ID": rec.id || "",
+            "送單日期": rec.createDate || "",
+            "送單時間": rec.createTime || "",
+            "完成(歸檔)日期": rec.completeDate || "",
+            "完成(歸檔)時間": rec.completeTime || "",
+            "處理耗時(分)": durationMin,
+            "色籃台號": rec.displayLabel || rec.station || "",
+            "人員姓名": rec.staffName || "",
+            "人員工號": rec.staffCode || "",
+            "藥品名稱": item.medName || "",
+            "單位": item.unit || "",
+            "需求數量": req,
+            "實出數量": actual,
+            "少發數量": shortfall,
+            "是否短缺": shortfall > 0 ? "是" : "否",
+            "清點助理": rec.clearStaffName || "",
+            "助理代碼": rec.clearStaffCode || ""
+          });
+        });
       });
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(historyData), "歷史紀錄明細");
-      XLSX.writeFile(wb, `藥局點藥歷史數據.xlsx`);
+
+      // 工作表 2：Top10缺藥排行
+      const topShortfallData = stats.sfArray.length > 0
+        ? stats.sfArray.map(([name, st], idx) => ({
+            "排名": idx + 1,
+            "藥品名稱": name,
+            "總需求數": st.req,
+            "少發數量": st.shortfall,
+            "短缺率": `${((st.shortfall / st.req) * 100).toFixed(1)}%`
+          }))
+        : [{ "排名": "-", "藥品名稱": "此區間無短缺紀錄", "總需求數": 0, "少發數量": 0, "短缺率": "0.0%" }];
+
+      // 工作表 3：同仁送單統計
+      const staffSummaryData = stats.staffArray.map(st => {
+        const topItem = Object.entries(st.items).sort((a, b) => b[1] - a[1])[0];
+        return {
+          "人員姓名": st.name,
+          "人員工號": st.code,
+          "總點藥量": st.qty,
+          "處理批次": st.batches,
+          "常點藥品": topItem ? `${topItem[0]} (${topItem[1]})` : "-"
+        };
+      });
+
+      // 工作表 4：區間摘要與時段分析
+      const totalBatches = records.length;
+      const overallSfRate = stats.totalReq > 0 ? `${((stats.totalShortfall / stats.totalReq) * 100).toFixed(1)}%` : "0.0%";
+      const pct = (n) => totalBatches > 0 ? `${((n / totalBatches) * 100).toFixed(1)}%` : "0.0%";
+      const summaryData = [
+        { "統計項目": "分析區間", "數值": `${startStr} 至 ${endStr}`, "備註": "" },
+        { "統計項目": "歸檔總批次數", "數值": totalBatches, "備註": "筆" },
+        { "統計項目": "區間總需求數量", "數值": stats.totalReq, "備註": "單位" },
+        { "統計項目": "實出總少發數量", "數值": stats.totalShortfall, "備註": "單位" },
+        { "統計項目": "整體藥品短缺率", "數值": overallSfRate, "備註": "" },
+        { "統計項目": "上午時段 (07:30-12:00)", "數值": stats.slotMorning, "備註": `佔比 ${pct(stats.slotMorning)}` },
+        { "統計項目": "下午時段 (12:00-17:00)", "數值": stats.slotAfternoon, "備註": `佔比 ${pct(stats.slotAfternoon)}` },
+        { "統計項目": "夜間時段 (17:00-07:30)", "數值": stats.slotNight, "備註": `佔比 ${pct(stats.slotNight)}` }
+      ];
+
+      const wb = XLSX.utils.book_new();
+
+      const wsHistory = XLSX.utils.json_to_sheet(historyData);
+      wsHistory['!cols'] = [
+        { wch: 22 }, { wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
+        { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 28 }, { wch: 8 },
+        { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }
+      ];
+      XLSX.utils.book_append_sheet(wb, wsHistory, "歷史紀錄明細");
+
+      const wsTopSf = XLSX.utils.json_to_sheet(topShortfallData);
+      wsTopSf['!cols'] = [{ wch: 6 }, { wch: 28 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
+      XLSX.utils.book_append_sheet(wb, wsTopSf, "Top10缺藥排行");
+
+      const wsStaff = XLSX.utils.json_to_sheet(staffSummaryData);
+      wsStaff['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 30 }];
+      XLSX.utils.book_append_sheet(wb, wsStaff, "同仁送單統計");
+
+      const wsSummary = XLSX.utils.json_to_sheet(summaryData);
+      wsSummary['!cols'] = [{ wch: 24 }, { wch: 24 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, wsSummary, "區間摘要與時段分析");
+
+      XLSX.writeFile(wb, `藥局點藥歷史數據_${startStr}_至_${endStr}.xlsx`);
     }
   </script>
 </body>
