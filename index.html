@@ -19,7 +19,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    // 1. 補上 setPersistence 與 browserSessionPersistence
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getDatabase, ref, child, onValue, set, update, push, get, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const FIREBASE_CONFIG = {
@@ -61,7 +62,9 @@
       initializeApp: () => app,
       auth: () => ({
         onAuthStateChanged: (cb) => onAuthStateChanged(auth, cb),
-        signInWithEmailAndPassword: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
+        signInWithEmailAndPassword: (email, pass) =>
+          setPersistence(auth, browserSessionPersistence)
+            .then(() => signInWithEmailAndPassword(auth, email, pass)),
         signOut: () => signOut(auth)
       }),
       database: () => ({
@@ -565,6 +568,18 @@
     let staffConfig = { pharmacists: [], assistants: [] };
     let latestShortfalls = {}; 
     let currentStation = localStorage.getItem("pharmacy_station") || "黃籃";
+    // 解析 QR Code 參數：預選色籃（不鎖定下拉選單，可隨時自由切換）或預選登入身分
+    const STATION_PARAM_MAP = {
+      yellow: "黃籃", green: "綠籃", cyan: "青籃",
+      red: "紅籃", blue: "藍籃", special: "專用區"
+    };
+    const urlParams = new URLSearchParams(window.location.search);
+    const scannedStation = STATION_PARAM_MAP[urlParams.get("s")];
+    if (scannedStation) {
+      currentStation = scannedStation;
+      localStorage.setItem("pharmacy_station", scannedStation);
+    }
+    const scannedRole = urlParams.get("role");
     let draftOrders = {}; 
     let activeOrdersList = []; 
     let checkedItems = {};
@@ -776,7 +791,12 @@
         document.getElementById("sandboxBanner").style.display = "block";
     }
 
-    window.onload = checkGlobalAuth;
+    window.onload = () => {
+  if (scannedRole === 'assistant' || scannedRole === 'pharmacist' || scannedRole === 'admin') {
+    selectRole(scannedRole);
+  }
+  checkGlobalAuth();
+};
 
     // ==========================================
     // 🚀 3. 資料庫連線與同步 
@@ -820,6 +840,7 @@
       } catch (err) { 
           console.error("Firebase 連線失敗:", err); document.getElementById("cloudBadge").innerText = "❌ 連線錯誤";
       }
+      document.getElementById("stationSelect").value = currentStation;
       updateSelectCapsule(currentStation); updateStationHeader();
     }
 
