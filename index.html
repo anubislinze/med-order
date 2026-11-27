@@ -792,12 +792,17 @@
     }
 
     window.onload = () => {
+  // 在 checkGlobalAuth() 執行前就先套用掃到的色籃，避免登入後被預設第一項「黃籃」蓋掉
+  const stationSelectEl = document.getElementById("stationSelect");
+  if (stationSelectEl) {
+    stationSelectEl.value = currentStation;
+    updateSelectCapsule(currentStation);
+  }
   if (scannedRole === 'assistant' || scannedRole === 'pharmacist' || scannedRole === 'admin') {
     selectRole(scannedRole);
   }
   checkGlobalAuth();
 };
-
     // ==========================================
     // 🚀 3. 資料庫連線與同步 
     // ==========================================
