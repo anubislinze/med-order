@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   
-  <title>藥局點藥系統 (Phase 2.4 企業安全版)</title>
+  <title>藥局點藥系統 (Phase 2.4 )</title>
   
   <meta name="description" content="專為醫院藥局設計的即時點藥與調劑矩陣系統。">
   <meta property="og:title" content="藥局點藥系統">
@@ -19,7 +19,6 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
-    // 1. 補上 setPersistence 與 browserSessionPersistence
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getDatabase, ref, child, onValue, set, update, push, get, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
@@ -56,7 +55,7 @@
       };
     }
 
-    // 相容橋接層
+    // 相容橋接層（含關閉分頁自動登出的 Session Persistence）
     window.firebase = {
       apps: [app],
       initializeApp: () => app,
@@ -568,7 +567,8 @@
     let staffConfig = { pharmacists: [], assistants: [] };
     let latestShortfalls = {}; 
     let currentStation = localStorage.getItem("pharmacy_station") || "黃籃";
-    // 解析 QR Code 參數：預選色籃（不鎖定下拉選單，可隨時自由切換）或預選登入身分
+
+    // 解析 QR Code 參數：預選色籃（不鎖定，仍可手動切換）與預選身分
     const STATION_PARAM_MAP = {
       yellow: "黃籃", green: "綠籃", cyan: "青籃",
       red: "紅籃", blue: "藍籃", special: "專用區"
@@ -580,6 +580,7 @@
       localStorage.setItem("pharmacy_station", scannedStation);
     }
     const scannedRole = urlParams.get("role");
+
     let draftOrders = {}; 
     let activeOrdersList = []; 
     let checkedItems = {};
@@ -734,7 +735,7 @@
       // 管理員改為直接驗證完整輸入密碼，不再自動補前綴
       let finalPass = "";
       if (currentSelectedRole === 'pharmacist') finalPass = "pharm" + inputPass;
-      else if (currentSelectedRole === 'assistant') finalPass = "asst" + inputPass;
+      else if (currentSelectedRole === 'assistant') finalPass = "ass" + inputPass;
       else if (currentSelectedRole === 'admin') finalPass = inputPass;
 
       firebase.auth().signInWithEmailAndPassword(email, finalPass)
@@ -792,17 +793,18 @@
     }
 
     window.onload = () => {
-  // 在 checkGlobalAuth() 執行前就先套用掃到的色籃，避免登入後被預設第一項「黃籃」蓋掉
-  const stationSelectEl = document.getElementById("stationSelect");
-  if (stationSelectEl) {
-    stationSelectEl.value = currentStation;
-    updateSelectCapsule(currentStation);
-  }
-  if (scannedRole === 'assistant' || scannedRole === 'pharmacist' || scannedRole === 'admin') {
-    selectRole(scannedRole);
-  }
-  checkGlobalAuth();
-};
+      // 在 checkGlobalAuth() 執行前就先套用掃到的色籃，避免登入後被預設第一項「黃籃」蓋掉
+      const stationSelectEl = document.getElementById("stationSelect");
+      if (stationSelectEl) {
+        stationSelectEl.value = currentStation;
+        updateSelectCapsule(currentStation);
+      }
+      if (scannedRole === 'assistant' || scannedRole === 'pharmacist' || scannedRole === 'admin') {
+        selectRole(scannedRole);
+      }
+      checkGlobalAuth();
+    };
+
     // ==========================================
     // 🚀 3. 資料庫連線與同步 
     // ==========================================
@@ -919,20 +921,56 @@
       document.getElementById("currentStationTitle").innerHTML = `【 ${getBasketBadge(displayTitle)} <span style="vertical-align:middle;">- 藥品劃記看板</span> 】 <span id="healthRatioBadge" class="health-badge" style="display:none;">庫存健康度</span>`;
     }
 
+    function getTodayShortfallList(station) {
+      const todayStr = getTwDate(new Date());
+      const rawList = latestShortfalls[station] || [];
+      // 只保留今日的調整通知，過晚上 00:00 自動失效不顯示
+      return rawList.filter(item => item && item.date === todayStr);
+    }
+
     function checkAndRenderShortfallBanner() {
-      const banner = document.getElementById("shortfallBanner"); const content = document.getElementById("shortfallBannerContent");
-      const list = latestShortfalls[currentStation] || [];
-      if (list.length > 0 && appMode === "pharmacist") {
+      const banner = document.getElementById("shortfallBanner");
+      const content = document.getElementById("shortfallBannerContent");
+      const todayStr = getTwDate(new Date());
+      const list = getTodayShortfallList(currentStation);
+
+      // 比對本機是否已關閉過此批今日通知，避免藥師端因唯讀權限被雲端同步彈回
+      const dismissKey = `dismissed_shortfalls_${todayStr}_${currentStation}`;
+      const isDismissedLocally = localStorage.getItem(dismissKey) === JSON.stringify(list);
+
+      if (list.length > 0 && appMode === "pharmacist" && !isDismissedLocally) {
         content.innerHTML = list.map(item => `<div>• <b>${escapeHtml(item.medName)}</b>：實出 <b style="color:#d97706;">${item.actual}</b> (少 ${item.req - item.actual}) <span style="font-size:11px; color:#888;">[${item.time}]</span></div>`).join("");
         banner.style.display = "block";
-      } else { banner.style.display = "none"; }
+      } else {
+        banner.style.display = "none";
+      }
     }
 
     function dismissShortfallBanner() {
-      delete latestShortfalls[currentStation]; 
-      if (isFirebaseConnected) firebase.database().ref(nodeShortfalls).set(latestShortfalls);
+      const todayStr = getTwDate(new Date());
+      const list = getTodayShortfallList(currentStation);
+      const dismissKey = `dismissed_shortfalls_${todayStr}_${currentStation}`;
+
+      // 1. 先在本機標記已讀並立即隱藏（藥師端不再觸發無權限的雲端寫入）
+      localStorage.setItem(dismissKey, JSON.stringify(list));
       document.getElementById("shortfallBanner").style.display = "none";
+
+      // 2. 若為管理員或助理（具備寫入權限），同步清除雲端該台通知
+      if (isFirebaseConnected && (currentUserRole === 'admin' || currentUserRole === 'assistant')) {
+        delete latestShortfalls[currentStation];
+        firebase.database().ref(nodeShortfalls).set(latestShortfalls).catch(() => {});
+      }
     }
+
+    // 畫面若跨夜開著未重整，過 00:00 自動檢查並隱藏昨日通知
+    let lastShortfallDateStr = getTwDate(new Date());
+    setInterval(() => {
+      const nowDateStr = getTwDate(new Date());
+      if (nowDateStr !== lastShortfallDateStr) {
+        lastShortfallDateStr = nowDateStr;
+        checkAndRenderShortfallBanner();
+      }
+    }, 30000);
 
     function getCurrentMenuData() { return currentStation === "專用區" ? specialMedData : generalMedData; }
     function findMedAcrossAll(id) { for (const g of [...generalMedData, ...specialMedData]) { for (const item of g.items || []) { if (item.id === id) return item; } } return null; }
@@ -1252,7 +1290,14 @@
             
             if (actual < req) {
               if (!clonedShortfalls[order.station]) clonedShortfalls[order.station] = [];
-              clonedShortfalls[order.station].push({ medName: med.name, unit: med.unit || '盒', req: req, actual: actual, time: getTwTime(now, false) });
+              clonedShortfalls[order.station].push({
+                medName: med.name,
+                unit: med.unit || '盒',
+                req: req,
+                actual: actual,
+                date: dateStr,
+                time: getTwTime(now, false)
+              });
             }
 
             archivedItems.push({ medId: medId, medName: med.name, unit: med.unit || '', req: req, actual: actual, shortfall: shortfall });
@@ -1288,9 +1333,12 @@
         }
       });
 
-      if (Object.keys(clonedShortfalls).length > 0) {
-        updates[nodeShortfalls] = clonedShortfalls;
-      }
+      // 自動清除雲端中跨日（非今日）的舊短缺通知
+      Object.keys(clonedShortfalls).forEach(st => {
+        clonedShortfalls[st] = (clonedShortfalls[st] || []).filter(item => item && item.date === dateStr);
+        if (clonedShortfalls[st].length === 0) delete clonedShortfalls[st];
+      });
+      updates[nodeShortfalls] = Object.keys(clonedShortfalls).length > 0 ? clonedShortfalls : null;
 
       if (Object.keys(updates).length === 0) {
          checkedItems = {}; renderAssistantMatrix(); return;
