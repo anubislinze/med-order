@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   
-  <title>藥局點藥系統 (Phase 2.4 )</title>
+  <title>藥局點藥系統 (Phase 2.4)</title>
   
   <meta name="description" content="專為醫院藥局設計的即時點藥與調劑矩陣系統。">
   <meta property="og:title" content="藥局點藥系統">
@@ -628,7 +628,7 @@
     }
 
     // ==========================================
-    // 🚀 2. 角色登入邏輯 (Phase 2.4 + 管理員完整密碼)
+    // 🚀 2. 角色登入邏輯 (Phase 2.4)
     // ==========================================
     function checkGlobalAuth() {
         firebase.auth().onAuthStateChanged((user) => {
@@ -682,7 +682,7 @@
       const input = document.getElementById('globalCodeInput');
       const hint = document.getElementById('loginHint');
       
-      // 依角色切換手機鍵盤模式：管理員需要英數鍵盤，藥師/助理維持數字鍵盤
+      // 依角色切換手機鍵盤模式：管理員與助理皆需英數鍵盤，藥師維持數字鍵盤
       if (role === 'admin') {
         document.getElementById('btnRoleAdmin').classList.add('active');
         input.setAttribute('inputmode', 'text');
@@ -691,8 +691,8 @@
         hint.style.color = "#4c1d95"; hint.style.backgroundColor = "#ede9fe"; hint.innerText = "※ 管理員權限：全系統讀寫、菜單與人員設定";
       } else if (role === 'assistant') {
         document.getElementById('btnRoleAsst').classList.add('active');
-        input.setAttribute('inputmode', 'numeric');
-        input.setAttribute('pattern', '[0-9]*');
+        input.setAttribute('inputmode', 'text');
+        input.removeAttribute('pattern');
         input.placeholder = "單位名稱";
         hint.style.color = "#b45309"; hint.style.backgroundColor = "#fef3c7"; hint.innerText = "※ 助理權限：可處理藥單實出、切換低庫存";
       } else {
@@ -732,7 +732,7 @@
       localStorage.removeItem("pharmacy_test_mode");
       const email = ACCOUNTS[currentSelectedRole];
       
-      // 管理員改為直接驗證完整輸入密碼，不再自動補前綴
+      // 密碼組合規則：藥師 pharm+輸入、助理 ass+輸入（如 t53690）、管理員直接驗證完整密碼
       let finalPass = "";
       if (currentSelectedRole === 'pharmacist') finalPass = "pharm" + inputPass;
       else if (currentSelectedRole === 'assistant') finalPass = "ass" + inputPass;
