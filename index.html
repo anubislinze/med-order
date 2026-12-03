@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
   
   <title>藥局點藥系統 (Phase 2.4)</title>
   
@@ -120,6 +121,15 @@
     }
     #loginHint { font-size: 11.5px; color: #0369a1; background: #e0f2fe; padding: 6px; border-radius: 4px; margin-bottom: 16px; font-weight: bold; }
 
+    #testLoginHeader {
+      display: none; background: #fff7ed; border: 1.5px solid #fb923c; color: #c2410c;
+      border-radius: 8px; padding: 10px; margin-bottom: 14px; font-size: 13px; font-weight: bold;
+    }
+    .test-back-link {
+      display: inline-block; margin-top: 6px; font-size: 11.5px; color: #64748b;
+      text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0;
+    }
+
     #sandboxBanner {
       display: none; background: #f59e0b; color: #fff; text-align: center; font-size: 12px; font-weight: bold; 
       padding: 4px; letter-spacing: 1px; z-index: 101; position: relative;
@@ -203,6 +213,7 @@
     .matrix-table th { position: sticky; top: 0; z-index: 20; background: #f1f5f9; font-weight: 900; color: #333; border-bottom: 2px solid var(--border-color); }
     .matrix-table th.th-station { background: #f8fafc; }
     
+    /* 助理矩陣前兩欄凍結：完成 (50px) + 架位 (75px) */
     .sticky-col-check { position: sticky; left: 0; z-index: 10; background-color: #fff; width: 50px; min-width: 50px; }
     th.sticky-col-check { z-index: 30; background-color: #f1f5f9; cursor: pointer; user-select: none; transition: background-color 0.2s; }
     th.sticky-col-check:active { background-color: #e2e8f0; } 
@@ -210,6 +221,7 @@
     .sticky-col-shelf { position: sticky; left: 50px; z-index: 10; background-color: #fff; width: 75px; min-width: 75px; border-right: 2px solid #cbd5e1 !important; }
     th.sticky-col-shelf { z-index: 30; background-color: #f1f5f9; border-right: 2px solid #cbd5e1 !important; }
     .col-name { text-align: left !important; font-weight: bold; min-width: 140px; }
+
     .matrix-row.done td { background: #f1f5f9 !important; color: #94a3b8; text-decoration: line-through; }
     .matrix-total-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; user-select: none; border-radius: 4px; padding: 2px 0; transition: background-color 0.15s; }
     .matrix-total-cell:active { transform: scale(0.94); }
@@ -278,9 +290,15 @@
   <div id="globalLoginOverlay">
     <div class="login-box">
       <h2>💊 藥局點藥系統 📋</h2>
-      <p>請先選擇您的工作身分 🔒</p>
+      <p id="loginRolePrompt">請先選擇您的工作身分 🔒</p>
+
+      <!-- 專屬沙盒測試入口提示（僅於網址帶有 ?mode=test 時顯示） -->
+      <div id="testLoginHeader">
+        <div>🚧 沙盒測試登入模式</div>
+        <button type="button" class="test-back-link" onclick="exitTestLoginMode()">← 返回正式身分登入</button>
+      </div>
       
-      <div class="role-selector">
+      <div class="role-selector" id="roleSelectorGroup">
         <button id="btnRolePharm" class="role-btn active" onclick="selectRole('pharmacist')">
           <span class="icon">👨‍⚕️</span><span>藥師</span>
         </button>
@@ -294,8 +312,6 @@
 
       <input type="password" id="globalCodeInput" class="login-input" inputmode="numeric" pattern="[0-9]*" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="請輸入名稱 / 單位名稱" onkeydown="if(event.key==='Enter') executeFirebaseLogin()">
       <div id="loginHint">※ 藥師權限：可建立藥單、查閱歷史紀錄</div>
-      
-      <div style="font-size:11px; color:#888; margin-bottom:8px;">※ 測試模式專區請輸入 測試碼 (免選身分)</div>
       
       <button id="btnLoginAction" class="btn-act btn-submit" style="width:100%; font-size:16px; padding:12px; display:flex; justify-content:center; align-items:center; gap:6px;" onclick="executeFirebaseLogin()">
         <span style="font-size:18px;">🔗</span> 身分驗證並連線
@@ -544,8 +560,6 @@
         test: 'test@cch.tw'
     };
 
-    const TEST_PASS = "99999"; 
-    
     let currentSelectedRole = 'pharmacist';
     let currentUserRole = null; 
 
@@ -568,7 +582,7 @@
     let latestShortfalls = {}; 
     let currentStation = localStorage.getItem("pharmacy_station") || "黃籃";
 
-    // 解析 QR Code 參數：預選色籃（不鎖定，仍可手動切換）與預選身分
+    // 解析網址參數：預選色籃（不鎖定，仍可手動切換）、預選身分與專屬沙盒測試入口
     const STATION_PARAM_MAP = {
       yellow: "黃籃", green: "綠籃", cyan: "青籃",
       red: "紅籃", blue: "藍籃", special: "專用區"
@@ -580,6 +594,7 @@
       localStorage.setItem("pharmacy_station", scannedStation);
     }
     const scannedRole = urlParams.get("role");
+    const isTestEntryUrl = urlParams.get("mode") === "test";
 
     let draftOrders = {}; 
     let activeOrdersList = []; 
@@ -628,24 +643,22 @@
     }
 
     // ==========================================
-    // 🚀 2. 角色登入邏輯 (Phase 2.4)
+    // 🚀 2. 角色登入邏輯 (Phase 2.4 無明文憑證版)
     // ==========================================
     function checkGlobalAuth() {
         firebase.auth().onAuthStateChanged((user) => {
             if (user) {
                 document.getElementById("globalLoginOverlay").style.display = "none";
                 
-                if (user.email === ACCOUNTS.test) currentUserRole = 'admin';
-                else if (user.email === ACCOUNTS.admin) currentUserRole = 'admin';
-                else if (user.email === ACCOUNTS.pharmacist) currentUserRole = 'pharmacist';
-                else if (user.email === ACCOUNTS.assistant) currentUserRole = 'assistant';
-                else currentUserRole = 'unknown';
-
-                const storedMode = sessionStorage.getItem("pharmacy_test_mode") || localStorage.getItem("pharmacy_test_mode");
-                if (storedMode === "true" || user.email === ACCOUNTS.test) {
-                  enableTestModeEnvironment();
+                if (user.email === ACCOUNTS.test) {
+                    currentUserRole = 'admin';
+                    enableTestModeEnvironment();
                 } else {
-                  resetToProductionNodes();
+                    if (user.email === ACCOUNTS.admin) currentUserRole = 'admin';
+                    else if (user.email === ACCOUNTS.pharmacist) currentUserRole = 'pharmacist';
+                    else if (user.email === ACCOUNTS.assistant) currentUserRole = 'assistant';
+                    else currentUserRole = 'unknown';
+                    resetToProductionNodes();
                 }
 
                 applyRolePermissions();
@@ -654,6 +667,8 @@
                 document.getElementById("globalLoginOverlay").style.display = "flex";
                 document.getElementById("btnAdminGear").style.display = "none";
                 document.getElementById("btnBiDashboard").style.display = "none";
+                const codeInput = document.getElementById("globalCodeInput");
+                if (codeInput) codeInput.value = "";
                 currentUserRole = null;
                 isAssistantAuthenticated = false;
                 
@@ -671,6 +686,35 @@
         nodeShortfalls = "shortfalls_p2";
         nodeStaffConfig = "staff_config_p2"; 
         nodeMenuConfig = "menu_config_p2";
+    }
+
+    function enterTestLoginMode() {
+      currentSelectedRole = 'test';
+      document.getElementById('roleSelectorGroup').style.display = 'none';
+      document.getElementById('testLoginHeader').style.display = 'block';
+      document.getElementById('loginRolePrompt').innerText = '請輸入沙盒測試專用密碼 🔒';
+
+      const input = document.getElementById('globalCodeInput');
+      const hint = document.getElementById('loginHint');
+      input.setAttribute('inputmode', 'text');
+      input.removeAttribute('pattern');
+      input.placeholder = "請輸入測試密碼";
+      input.value = "";
+      hint.style.color = "#c2410c";
+      hint.style.backgroundColor = "#ffedd5";
+      hint.innerText = "※ 沙盒測試權限：訂單與歷史隔離至測試區（不計入正式報表）";
+    }
+
+    function exitTestLoginMode() {
+      document.getElementById('roleSelectorGroup').style.display = 'flex';
+      document.getElementById('testLoginHeader').style.display = 'none';
+      document.getElementById('loginRolePrompt').innerText = '請先選擇您的工作身分 🔒';
+      selectRole('pharmacist');
+
+      // 清除網址列上的 ?mode=test，避免重整後又切回測試登入
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('mode');
+      window.history.replaceState({}, '', cleanUrl.toString());
     }
 
     function selectRole(role) {
@@ -714,29 +758,17 @@
       const btn = document.getElementById("btnLoginAction");
       btn.innerHTML = `<span style="font-size:18px;">⏳</span> 驗證中...`; btn.disabled = true;
 
-      // 99999 沙盒模式（先貼標籤再登入）
-      if (inputPass === TEST_PASS) {
-          localStorage.setItem("pharmacy_test_mode", "true");
-          firebase.auth().signInWithEmailAndPassword(ACCOUNTS.test, 'test99999')
-            .then(() => {
-                btn.innerHTML = `<span style="font-size:18px;">🔗</span> 身分驗證並連線`; btn.disabled = false;
-            })
-            .catch(() => {
-                localStorage.removeItem("pharmacy_test_mode");
-                alert("沙盒登入失敗 (代碼: E101)");
-                btn.innerHTML = `<span style="font-size:18px;">🔗</span> 身分驗證並連線`; btn.disabled = false;
-            });
-          return;
-      }
-      
+      // 清理舊版遺留的本機測試模式標記（改由 Firebase 登入帳號本身判定）
       localStorage.removeItem("pharmacy_test_mode");
+      sessionStorage.removeItem("pharmacy_test_mode");
+
       const email = ACCOUNTS[currentSelectedRole];
       
-      // 密碼組合規則：藥師 pharm+輸入、助理 ass+輸入（如 t53690）、管理員直接驗證完整密碼
+      // 密碼組合規則：藥師 pharm+輸入、助理 ass+輸入、管理員與沙盒測試直接驗證完整密碼
       let finalPass = "";
       if (currentSelectedRole === 'pharmacist') finalPass = "pharm" + inputPass;
       else if (currentSelectedRole === 'assistant') finalPass = "ass" + inputPass;
-      else if (currentSelectedRole === 'admin') finalPass = inputPass;
+      else if (currentSelectedRole === 'admin' || currentSelectedRole === 'test') finalPass = inputPass;
 
       firebase.auth().signInWithEmailAndPassword(email, finalPass)
           .then(() => {
@@ -799,7 +831,9 @@
         stationSelectEl.value = currentStation;
         updateSelectCapsule(currentStation);
       }
-      if (scannedRole === 'assistant' || scannedRole === 'pharmacist' || scannedRole === 'admin') {
+      if (isTestEntryUrl) {
+        enterTestLoginMode();
+      } else if (scannedRole === 'assistant' || scannedRole === 'pharmacist' || scannedRole === 'admin') {
         selectRole(scannedRole);
       }
       checkGlobalAuth();
